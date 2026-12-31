@@ -2,6 +2,9 @@
 
 All notable changes to **Negin Pricing Cards** are documented in this file.
 
+## [0.3.0-beta.4] - 2026-12-31
+- Updated plugin header `Author` to `Mahziyar Azz` and removed `Author URI`.
+
 ## [0.3.0-beta.3] - 2026-12-31
 - Added project-wide author attribution (`Mahziyar azimzadeh`, copyright, repository reference) and comprehensive PHPDoc/JSDoc/CSS documentation headers across all 13 source files with zero executable code changes.
 

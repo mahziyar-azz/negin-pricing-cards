@@ -32,3 +32,4 @@
 [2026-12-31 14:02] - bumped version to 0.3.0-beta.3 and created local backup
 [2026-12-31 14:03] - merged docs/code-attribution into main and pushed to github
 [2026-12-31 14:04] - switched repository license to GPL-2.0-or-later
+[2026-12-31 14:10] - updated plugin author to Mahziyar Azz without link
