@@ -10,6 +10,7 @@ FTP_INFO.md
 
 # Local UI backup & agent workspace
 .ui-backup/
+.local-backups/
 .agents/
 
 # Local raw design sources (already compiled into assets/)

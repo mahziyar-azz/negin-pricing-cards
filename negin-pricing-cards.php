@@ -3,7 +3,7 @@
  * Plugin Name:       Negin Pricing Cards
  * Plugin URI:        https://3300.ir
  * Description:       کارت‌های تعرفه پویا و پلن‌های پیامک با طراحی چندطرحه (Variations)، پیش‌نمایش زنده فارسی RTL، فونت‌های ایران‌سنس و لاله‌زار، حالت تاریک/روشن هماهنگ با Woodmart Child و بارگذاری شرطی سازگار با WP Rocket. از شورت‌کد [negin_pricing_cards] استفاده کنید.
- * Version:           0.3.0-beta.2
+ * Version:           0.3.0-beta.3
  * Requires at least: 6.5
  * Requires PHP:      8.0
  * Author:            Negin Ertebat (3300.ir)
