@@ -1,0 +1,10 @@
+/**
+ * Self-hosted Lalezar — loaded conditionally only when a variation uses it.
+ */
+@font-face {
+	font-family: "NPC-Lalezar";
+	src: url("../fonts/lalezar/Lalezar_Regular.woff2") format("woff2");
+	font-weight: 400;
+	font-style: normal;
+	font-display: swap;
+}
