@@ -1,5 +1,13 @@
 /**
- * Self-hosted IRANSansWeb(FaNum) — loaded conditionally only when a variation uses it.
+ * Self-hosted IRANSansWeb(FaNum) @font-face declarations.
+ *
+ * Conditionally enqueued only when a rendered variation selects `iransans`.
+ * Provides weights 200, 300, 400, 500, 700, and 900 with `font-display: swap`.
+ *
+ * Project:   Negin Pricing Cards
+ * Author:    Mahziyar azimzadeh
+ * Copyright: Copyright (c) 2026 Mahziyar azimzadeh
+ * Repo:      https://github.com/mahziyar-azz/negin-pricing-cards
  */
 @font-face {
 	font-family: "NPC-IRANSans";

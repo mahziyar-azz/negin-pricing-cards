@@ -1,10 +1,26 @@
 <?php
 /**
- * [negin_pricing_cards] shortcode renderer with conditional CSS/font loading and zero frontend JS.
+ * Shortcode renderer for `[negin_pricing_cards]` with conditional asset loading.
+ *
+ * Scans singular post content and Elementor `_elementor_data` meta so stylesheets
+ * and self-hosted WOFF2 font files only load on pages that actually render pricing
+ * cards. Outputs zero frontend JavaScript for optimal Core Web Vitals and WP
+ * Rocket compatibility.
+ *
+ * @package   Negin_Pricing_Cards
+ * @author    Mahziyar azimzadeh
+ * @copyright Copyright (c) 2026 Mahziyar azimzadeh
+ * @link      https://github.com/mahziyar-azz/negin-pricing-cards
  */
 
 defined( 'ABSPATH' ) || exit;
 
+/**
+ * Handles shortcode registration, conditional asset enqueueing, CSS variable
+ * generation, and escaped semantic HTML rendering.
+ *
+ * @since 0.1.0-beta.1
+ */
 class NPC_Shortcode {
 
 	/**
@@ -15,7 +31,10 @@ class NPC_Shortcode {
 	private array $printed_styles = array();
 
 	/**
-	 * Register WordPress hooks.
+	 * Register the shortcode and conditional `wp_enqueue_scripts` hook.
+	 *
+	 * @since  0.1.0-beta.1
+	 * @return void
 	 */
 	public function register(): void {
 		add_shortcode( 'negin_pricing_cards', array( $this, 'handle_shortcode' ) );
@@ -23,7 +42,13 @@ class NPC_Shortcode {
 	}
 
 	/**
-	 * Register assets without loading them globally; pre-enqueue only when the shortcode exists on the page.
+	 * Register frontend assets without loading globally; enqueue only when the shortcode is present.
+	 *
+	 * Inspects `post_content` and Elementor `_elementor_data` on singular views to
+	 * detect referenced variation slugs and enqueue only the required font files.
+	 *
+	 * @since  0.1.0-beta.1
+	 * @return void
 	 */
 	public function register_and_maybe_enqueue(): void {
 		self::register_frontend_assets();
@@ -83,7 +108,12 @@ class NPC_Shortcode {
 	}
 
 	/**
-	 * Register frontend stylesheets once (used by both frontend and admin live preview).
+	 * Register frontend stylesheets once for both frontend pages and admin live preview.
+	 *
+	 * Uses `filemtime()` as the asset version for reliable cache busting.
+	 *
+	 * @since  0.1.0-beta.1
+	 * @return void
 	 */
 	public static function register_frontend_assets(): void {
 		$cards_css = NPC_PLUGIN_DIR . 'assets/css/cards.css';
@@ -121,9 +151,11 @@ class NPC_Shortcode {
 	}
 
 	/**
-	 * Enqueue only the font stylesheet(s) actually selected in the variation.
+	 * Enqueue only the self-hosted font stylesheet(s) referenced by a variation.
 	 *
-	 * @param array<string, mixed> $variation Variation data.
+	 * @since  0.1.0-beta.1
+	 * @param  array<string, mixed> $variation Variation data containing typography settings.
+	 * @return void
 	 */
 	public static function enqueue_variation_fonts( array $variation ): void {
 		$typo = is_array( $variation['typography'] ?? null ) ? $variation['typography'] : array();
@@ -146,10 +178,15 @@ class NPC_Shortcode {
 	}
 
 	/**
-	 * Render [negin_pricing_cards] shortcode.
+	 * Render the `[negin_pricing_cards]` shortcode with optional attribute overrides.
 	 *
-	 * @param array<string, mixed>|string $atts Shortcode attributes.
-	 * @return string
+	 * Supported attributes: `id`, `columns` (1-4), `layout`, `theme` (`auto`|`light`|`dark`),
+	 * and `plans` (comma-separated plan IDs). Handles late renders (widgets/templates
+	 * executed after `wp_head`) by emitting a tiny scoped inline `<style>` tag.
+	 *
+	 * @since  0.1.0-beta.1
+	 * @param  array<string, mixed>|string $atts Shortcode attributes.
+	 * @return string Rendered pricing cards HTML (empty string if variation not found).
 	 */
 	public function handle_shortcode( array|string $atts ): string {
 		$atts = shortcode_atts(
@@ -220,9 +257,11 @@ class NPC_Shortcode {
 	}
 
 	/**
-	 * Attach scoped CSS variables once via wp_add_inline_style.
+	 * Attach scoped variation CSS variables once via `wp_add_inline_style()`.
 	 *
-	 * @param array<string, mixed> $variation Variation data.
+	 * @since  0.1.0-beta.1
+	 * @param  array<string, mixed> $variation Variation data.
+	 * @return void
 	 */
 	private function attach_inline_css_once( array $variation ): void {
 		$vid = (string) ( $variation['id'] ?? '' );
@@ -234,9 +273,13 @@ class NPC_Shortcode {
 	}
 
 	/**
-	 * Generate scoped CSS custom properties (Light + Woodmart Dark Mode) for one variation.
+	 * Generate scoped CSS custom properties (Light & Dark Mode) for one variation.
 	 *
-	 * @param array<string, mixed> $variation Variation data.
+	 * Dark mode selectors align with Woodmart Child Option A and forced `.npc-theme-dark`.
+	 *
+	 * @since  0.1.0-beta.1
+	 * @param  array<string, mixed> $variation Variation data.
+	 * @return string Minified scoped CSS ruleset.
 	 */
 	public static function build_variation_css( array $variation ): string {
 		$vid    = sanitize_key( (string) ( $variation['id'] ?? 'main' ) );
@@ -349,10 +392,14 @@ class NPC_Shortcode {
 	}
 
 	/**
-	 * Render semantic RTL pricing cards HTML (zero JS).
+	 * Render semantic RTL pricing cards HTML with zero frontend JavaScript.
 	 *
-	 * @param array<string, mixed> $variation Variation data.
-	 * @param array<string, mixed> $overrides Optional runtime overrides from shortcode attributes.
+	 * All dynamic strings, URLs, and attributes are escaped before output.
+	 *
+	 * @since  0.1.0-beta.1
+	 * @param  array<string, mixed> $variation Variation data.
+	 * @param  array<string, mixed> $overrides Optional runtime overrides from shortcode attributes.
+	 * @return string Escaped HTML markup.
 	 */
 	public static function render_variation_markup( array $variation, array $overrides = array() ): string {
 		$vid         = sanitize_key( (string) ( $variation['id'] ?? 'main' ) );

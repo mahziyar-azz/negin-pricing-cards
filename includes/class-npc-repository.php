@@ -1,16 +1,34 @@
 <?php
 /**
- * Variations storage, strict sanitization, CRUD operations, and WP Rocket cache purge.
+ * Variations repository: persistence, strict sanitization, CRUD, migrations, and cache purge.
+ *
+ * Manages pricing card variations inside WordPress options with `autoload = false`
+ * to minimize per-request memory overhead. Every write path enforces allowlist and
+ * type sanitization and purges WP Rocket plus object caches afterward.
+ *
+ * @package   Negin_Pricing_Cards
+ * @author    Mahziyar azimzadeh
+ * @copyright Copyright (c) 2026 Mahziyar azimzadeh
+ * @link      https://github.com/mahziyar-azz/negin-pricing-cards
  */
 
 defined( 'ABSPATH' ) || exit;
 
+/**
+ * Data access and sanitization layer for pricing card design variations.
+ *
+ * @since 0.1.0-beta.1
+ */
 class NPC_Repository {
 
 	/**
-	 * Fetch all saved design variations.
+	 * Fetch all saved design variations, normalized with current default keys.
 	 *
-	 * @return array<string, array<string, mixed>>
+	 * Falls back to `NPC_Defaults::get_starter_variations()` when no valid
+	 * variations are stored in `wp_options`.
+	 *
+	 * @since  0.1.0-beta.1
+	 * @return array<string, array<string, mixed>> Normalized variations keyed by slug.
 	 */
 	public static function get_all_variations(): array {
 		$saved = get_option( NPC_OPTION_VARIATIONS, null );
@@ -35,7 +53,13 @@ class NPC_Repository {
 	}
 
 	/**
-	 * Return the active (main) variation ID.
+	 * Return the active (main) variation slug.
+	 *
+	 * Falls back to the first available variation if the stored active ID is
+	 * missing or no longer exists.
+	 *
+	 * @since  0.1.0-beta.1
+	 * @return string Active variation slug.
 	 */
 	public static function get_active_variation_id(): string {
 		$all       = self::get_all_variations();
@@ -49,10 +73,11 @@ class NPC_Repository {
 	}
 
 	/**
-	 * Retrieve a variation by ID, falling back to the active variation.
+	 * Retrieve a variation by slug, falling back to the active variation when omitted.
 	 *
-	 * @param string|null $id Optional variation ID.
-	 * @return array<string, mixed>|null
+	 * @since  0.1.0-beta.1
+	 * @param  string|null $id Optional variation slug. Pass null or empty string for the active design.
+	 * @return array<string, mixed>|null Variation array if found, otherwise null.
 	 */
 	public static function get_variation( ?string $id = null ): ?array {
 		$all = self::get_all_variations();
@@ -73,10 +98,14 @@ class NPC_Repository {
 	}
 
 	/**
-	 * Create or update a variation and return the sanitized record.
+	 * Sanitize and persist a new or existing variation, then purge caches.
 	 *
-	 * @param array<string, mixed> $raw Raw input (already wp_unslash'd).
-	 * @return array<string, mixed>
+	 * When `_is_new` is truthy and the requested slug collides with an existing
+	 * variation, appends a numeric suffix (`-2`, `-3`, ...) to keep slugs unique.
+	 *
+	 * @since  0.1.0-beta.1
+	 * @param  array<string, mixed> $raw Raw variation payload (expected already unslashed).
+	 * @return array<string, mixed> Sanitized variation record as stored.
 	 */
 	public static function save_variation( array $raw ): array {
 		$all = self::get_all_variations();
@@ -110,7 +139,11 @@ class NPC_Repository {
 	}
 
 	/**
-	 * Set the Main (Active) Design.
+	 * Promote an existing variation to the Main (Active) Design and purge caches.
+	 *
+	 * @since  0.1.0-beta.1
+	 * @param  string $id Variation slug to activate.
+	 * @return bool True on success, false if the variation slug does not exist.
 	 */
 	public static function set_active_variation( string $id ): bool {
 		$clean_id = sanitize_key( $id );
@@ -127,9 +160,11 @@ class NPC_Repository {
 	}
 
 	/**
-	 * Duplicate an existing variation under a new unique ID.
+	 * Duplicate an existing variation under a new unique slug and purge caches.
 	 *
-	 * @return array<string, mixed>|null
+	 * @since  0.1.0-beta.1
+	 * @param  string $id Source variation slug.
+	 * @return array<string, mixed>|null Duplicated variation record, or null if source does not exist.
 	 */
 	public static function duplicate_variation( string $id ): ?array {
 		$all      = self::get_all_variations();
@@ -160,7 +195,14 @@ class NPC_Repository {
 	}
 
 	/**
-	 * Delete a variation (always retains at least 1 variation).
+	 * Delete a variation while guaranteeing at least one variation always remains.
+	 *
+	 * If the deleted variation was active, automatically promotes the first
+	 * remaining variation and purges caches.
+	 *
+	 * @since  0.1.0-beta.1
+	 * @param  string $id Variation slug to delete.
+	 * @return bool True if deleted, false if missing or last remaining variation.
 	 */
 	public static function delete_variation( string $id ): bool {
 		$all      = self::get_all_variations();
@@ -184,7 +226,10 @@ class NPC_Repository {
 	}
 
 	/**
-	 * Restore starter default variation(s).
+	 * Restore starter default variation(s) and purge caches.
+	 *
+	 * @since  0.1.0-beta.1
+	 * @return void
 	 */
 	public static function reset_defaults(): void {
 		$defaults = NPC_Defaults::get_starter_variations();
@@ -194,7 +239,14 @@ class NPC_Repository {
 	}
 
 	/**
-	 * One-time admin migration renaming legacy starter ID/labels cleanly without losing user edits.
+	 * One-time admin migration renaming legacy starter ID/labels without losing user edits.
+	 *
+	 * Guarded by the `npc_migration_v2` option flag and invoked only in `is_admin()`
+	 * so it incurs zero overhead on frontend page loads. Purges caches only when
+	 * stored option values actually change.
+	 *
+	 * @since  0.2.0-beta.6
+	 * @return void
 	 */
 	public static function migrate_legacy_defaults(): void {
 		if ( '1' === get_option( 'npc_migration_v2', '' ) ) {
@@ -256,7 +308,10 @@ class NPC_Repository {
 	}
 
 	/**
-	 * Purge WP Rocket (and WordPress object cache) after any design update.
+	 * Purge WP Rocket domain cache and WordPress object cache after design updates.
+	 *
+	 * @since  0.1.0-beta.1
+	 * @return void
 	 */
 	public static function purge_caches(): void {
 		if ( function_exists( 'rocket_clean_domain' ) ) {
@@ -268,10 +323,14 @@ class NPC_Repository {
 	}
 
 	/**
-	 * Merge defaults into a stored variation so newly added keys always exist.
+	 * Merge default palette, typography, and top-level keys into a stored variation.
 	 *
-	 * @param array<string, mixed> $variation Stored variation.
-	 * @return array<string, mixed>
+	 * Ensures variations saved by older plugin versions automatically receive newly
+	 * introduced settings (such as `button_font` falling back to `title_font`).
+	 *
+	 * @since  0.1.0-beta.1
+	 * @param  array<string, mixed> $variation Stored variation record.
+	 * @return array<string, mixed> Variation merged with defaults.
 	 */
 	private static function merge_variation_defaults( array $variation ): array {
 		$default_colors = NPC_Defaults::get_default_colors();
@@ -308,10 +367,15 @@ class NPC_Repository {
 	}
 
 	/**
-	 * Strictly sanitize a complete variation payload.
+	 * Strictly sanitize a complete variation payload before persistence.
 	 *
-	 * @param array<string, mixed> $raw Raw input.
-	 * @return array<string, mixed>
+	 * Enforces slug formatting, allowlisted layouts/fonts/weights/icon types,
+	 * hex color validation, safe URL handling (allowing relative `#`/`/` paths),
+	 * and clamped numeric bounds for every typography and geometry slider.
+	 *
+	 * @since  0.1.0-beta.1
+	 * @param  array<string, mixed> $raw Raw variation input array.
+	 * @return array<string, mixed> Sanitized variation record ready for storage.
 	 */
 	public static function sanitize_variation( array $raw ): array {
 		$layouts = array_keys( NPC_Defaults::get_layouts() );
@@ -484,7 +548,12 @@ class NPC_Repository {
 	}
 
 	/**
-	 * Convert hex color + opacity percent (0..100) to rgba() string.
+	 * Convert a hex color and opacity percentage (0..100) into a CSS `rgba()` string.
+	 *
+	 * @since  0.1.0-beta.1
+	 * @param  string $hex             Hex color string (`#RGB` or `#RRGGBB`). Falls back to `#f98866` if invalid.
+	 * @param  int    $opacity_percent Opacity percentage clamped between 0 and 100.
+	 * @return string CSS `rgba(r, g, b, a)` color value.
 	 */
 	public static function hex_to_rgba( string $hex, int $opacity_percent ): string {
 		$hex = ltrim( trim( $hex ), '#' );
@@ -503,7 +572,13 @@ class NPC_Repository {
 	}
 
 	/**
-	 * Clamp an integer value inside [min, max].
+	 * Clamp an integer value inside an inclusive `[min, max]` range.
+	 *
+	 * @since  0.1.0-beta.1
+	 * @param  mixed $value Input value to cast to integer and clamp.
+	 * @param  int   $min   Minimum allowed value (inclusive).
+	 * @param  int   $max   Maximum allowed value (inclusive).
+	 * @return int Clamped integer.
 	 */
 	private static function clamp_int( mixed $value, int $min, int $max ): int {
 		$int = (int) $value;

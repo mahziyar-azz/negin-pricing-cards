@@ -1,10 +1,24 @@
 <?php
 /**
- * Persian RTL Multi-Variation Admin Panel & Live Preview Editor.
+ * Persian RTL multi-variation admin dashboard and live preview editor.
+ *
+ * Registers the top-level admin menu, conditionally enqueues admin assets only
+ * on this plugin's screen, handles nonce- and capability-protected `admin-post.php`
+ * CRUD actions, and renders the dashboard and stacked live-preview editor.
+ *
+ * @package   Negin_Pricing_Cards
+ * @author    Mahziyar azimzadeh
+ * @copyright Copyright (c) 2026 Mahziyar azimzadeh
+ * @link      https://github.com/mahziyar-azz/negin-pricing-cards
  */
 
 defined( 'ABSPATH' ) || exit;
 
+/**
+ * Admin controller for managing pricing card variations and settings.
+ *
+ * @since 0.1.0-beta.1
+ */
 class NPC_Admin {
 
 	/**
@@ -20,7 +34,10 @@ class NPC_Admin {
 	private string $hook_suffix = '';
 
 	/**
-	 * Register admin hooks.
+	 * Register admin menu, asset enqueue, form action, and plugin action link hooks.
+	 *
+	 * @since  0.1.0-beta.1
+	 * @return void
 	 */
 	public function register(): void {
 		add_action( 'admin_menu', array( $this, 'add_menu_page' ) );
@@ -39,10 +56,11 @@ class NPC_Admin {
 	}
 
 	/**
-	 * Add shortcut link on the Plugins list screen.
+	 * Prepend a shortcut link on the WordPress Plugins list screen.
 	 *
-	 * @param array<int, string> $links Existing links.
-	 * @return array<int, string>
+	 * @since  0.1.0-beta.1
+	 * @param  array<int, string> $links Existing plugin action links.
+	 * @return array<int, string> Updated action links.
 	 */
 	public function add_plugin_action_link( array $links ): array {
 		$url = admin_url( 'admin.php?page=' . self::PAGE_SLUG );
@@ -51,7 +69,10 @@ class NPC_Admin {
 	}
 
 	/**
-	 * Register Persian RTL top-level admin menu.
+	 * Register the Persian RTL top-level admin menu item (`manage_options`).
+	 *
+	 * @since  0.1.0-beta.1
+	 * @return void
 	 */
 	public function add_menu_page(): void {
 		$this->hook_suffix = (string) add_menu_page(
@@ -66,7 +87,13 @@ class NPC_Admin {
 	}
 
 	/**
-	 * Enqueue admin assets strictly on this plugin's screen.
+	 * Enqueue admin stylesheets, media picker, and live preview script strictly on this screen.
+	 *
+	 * Localizes gem icon URLs, font definitions, and color presets via `npcAdminData`.
+	 *
+	 * @since  0.1.0-beta.1
+	 * @param  string $hook Current admin screen hook suffix.
+	 * @return void
 	 */
 	public function enqueue_assets( string $hook ): void {
 		if ( $hook !== $this->hook_suffix ) {
@@ -111,7 +138,13 @@ class NPC_Admin {
 	}
 
 	/**
-	 * Save a new or existing design variation.
+	 * Handle `admin_post_npc_save_variation` to create or update a variation.
+	 *
+	 * Requires `manage_options` and valid `npc_save_variation_nonce` nonce.
+	 * Input sanitization is delegated to `NPC_Repository::sanitize_variation()`.
+	 *
+	 * @since  0.1.0-beta.1
+	 * @return void
 	 */
 	public function handle_save_variation(): void {
 		if ( ! current_user_can( 'manage_options' ) ) {
@@ -144,7 +177,12 @@ class NPC_Admin {
 	}
 
 	/**
-	 * Switch Main (Active) Design.
+	 * Handle `admin_post_npc_set_active_variation` to switch the Main (Active) Design.
+	 *
+	 * Requires `manage_options` and per-variation nonce `npc_set_active_{id}`.
+	 *
+	 * @since  0.1.0-beta.1
+	 * @return void
 	 */
 	public function handle_set_active(): void {
 		if ( ! current_user_can( 'manage_options' ) ) {
@@ -168,7 +206,12 @@ class NPC_Admin {
 	}
 
 	/**
-	 * Duplicate an existing variation.
+	 * Handle `admin_post_npc_duplicate_variation` to clone an existing variation.
+	 *
+	 * Requires `manage_options` and per-variation nonce `npc_duplicate_{id}`.
+	 *
+	 * @since  0.1.0-beta.1
+	 * @return void
 	 */
 	public function handle_duplicate(): void {
 		if ( ! current_user_can( 'manage_options' ) ) {
@@ -207,7 +250,12 @@ class NPC_Admin {
 	}
 
 	/**
-	 * Delete a variation.
+	 * Handle `admin_post_npc_delete_variation` to remove a variation (retains at least one).
+	 *
+	 * Requires `manage_options` and per-variation nonce `npc_delete_{id}`.
+	 *
+	 * @since  0.1.0-beta.1
+	 * @return void
 	 */
 	public function handle_delete(): void {
 		if ( ! current_user_can( 'manage_options' ) ) {
@@ -231,7 +279,12 @@ class NPC_Admin {
 	}
 
 	/**
-	 * Reset back to starter variation(s).
+	 * Handle `admin_post_npc_reset_defaults` to restore starter variation(s).
+	 *
+	 * Requires `manage_options` and valid `npc_reset_defaults_nonce` nonce.
+	 *
+	 * @since  0.1.0-beta.1
+	 * @return void
 	 */
 	public function handle_reset_defaults(): void {
 		if ( ! current_user_can( 'manage_options' ) ) {
@@ -253,7 +306,10 @@ class NPC_Admin {
 	}
 
 	/**
-	 * Render dashboard or editor view.
+	 * Route and render either the variations dashboard or the variation editor.
+	 *
+	 * @since  0.1.0-beta.1
+	 * @return void
 	 */
 	public function render_page(): void {
 		if ( ! current_user_can( 'manage_options' ) ) {
@@ -291,7 +347,10 @@ class NPC_Admin {
 	}
 
 	/**
-	 * Render Persian status notices.
+	 * Render dismissible Persian status notices based on the `npc_notice` query param.
+	 *
+	 * @since  0.1.0-beta.1
+	 * @return void
 	 */
 	private function render_notices(): void {
 		$notice = isset( $_GET['npc_notice'] ) ? sanitize_key( wp_unslash( (string) $_GET['npc_notice'] ) ) : '';
@@ -322,7 +381,10 @@ class NPC_Admin {
 	}
 
 	/**
-	 * Render saved variations dashboard.
+	 * Render the saved variations dashboard with swatches, shortcodes, and quick actions.
+	 *
+	 * @since  0.1.0-beta.1
+	 * @return void
 	 */
 	private function render_dashboard(): void {
 		$variations = NPC_Repository::get_all_variations();
@@ -435,10 +497,12 @@ class NPC_Admin {
 	}
 
 	/**
-	 * Render the split-pane Variation Editor with real-time Live Preview.
+	 * Render the variation editor with stacked controls and full-width Live Preview.
 	 *
-	 * @param array<string, mixed> $variation Variation being created or edited.
-	 * @param bool                 $is_new    True when creating a new variation.
+	 * @since  0.1.0-beta.1
+	 * @param  array<string, mixed> $variation Variation data being created or edited.
+	 * @param  bool                 $is_new    True when creating a new variation.
+	 * @return void
 	 */
 	private function render_editor( array $variation, bool $is_new ): void {
 		$active_id = NPC_Repository::get_active_variation_id();
@@ -854,11 +918,13 @@ class NPC_Admin {
 	}
 
 	/**
-	 * Render one repeatable plan item with nested feature repeater.
+	 * Render one repeatable plan accordion item with its nested feature repeater.
 	 *
-	 * @param int|string           $p_idx    Plan index or placeholder.
-	 * @param array<string, mixed> $plan     Plan data.
-	 * @param bool                 $expanded Whether accordion starts expanded.
+	 * @since  0.1.0-beta.1
+	 * @param  int|string           $p_idx    Zero-based plan index or `__P__` template placeholder.
+	 * @param  array<string, mixed> $plan     Plan data array.
+	 * @param  bool                 $expanded Whether the accordion starts expanded.
+	 * @return void
 	 */
 	private function render_plan_item( int|string $p_idx, array $plan, bool $expanded = false ): void {
 		$prefix   = 'npc_variation[plans][' . $p_idx . ']';
@@ -992,11 +1058,13 @@ class NPC_Admin {
 	}
 
 	/**
-	 * Render one feature row inside a plan card.
+	 * Render one feature row inside a plan card's nested repeater.
 	 *
-	 * @param int|string           $p_idx Plan index or placeholder.
-	 * @param int|string           $f_idx Feature index or placeholder.
-	 * @param array<string, mixed> $feat  Feature record.
+	 * @since  0.1.0-beta.1
+	 * @param  int|string           $p_idx Plan index or template placeholder.
+	 * @param  int|string           $f_idx Feature index or template placeholder.
+	 * @param  array<string, mixed> $feat  Feature record containing `text` and `included`.
+	 * @return void
 	 */
 	private function render_feature_row( int|string $p_idx, int|string $f_idx, array $feat ): void {
 		$name_base = 'npc_variation[plans][' . $p_idx . '][features][' . $f_idx . ']';

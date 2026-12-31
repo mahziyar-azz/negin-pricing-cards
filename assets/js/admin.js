@@ -1,9 +1,30 @@
+/**
+ * Admin panel interactions and real-time pricing card live preview.
+ *
+ * Loaded exclusively on the Negin Pricing Cards admin screen (never on the
+ * frontend). Handles shortcode clipboard copying with a plain-HTTP fallback,
+ * editor tabs, theme/device preview toggles, color presets, repeatable plan and
+ * feature accordions, WordPress Media Library picking, and live CSS/HTML rendering.
+ *
+ * @project   Negin Pricing Cards
+ * @author    Mahziyar azimzadeh
+ * @copyright Copyright (c) 2026 Mahziyar azimzadeh
+ * @repo      https://github.com/mahziyar-azz/negin-pricing-cards
+ */
 (function () {
 	'use strict';
 
 	const data = window.npcAdminData || { gems: {}, fonts: {}, presets: {} };
 
-	// Copy helper that works on both HTTPS and plain HTTP (e.g. local IP WordPress sites)
+	/**
+	 * Copy text to the clipboard across both HTTPS and plain HTTP origins.
+	 *
+	 * Uses the modern Clipboard API only when `window.isSecureContext` is true;
+	 * otherwise falls back to a hidden `<textarea>` and `document.execCommand('copy')`.
+	 *
+	 * @param {string} text Text to copy.
+	 * @returns {Promise<boolean>} True if the copy succeeded.
+	 */
 	async function copyTextToClipboard(text) {
 		if (navigator.clipboard && window.isSecureContext) {
 			try {
@@ -113,7 +134,12 @@
 		});
 	});
 
-	// Reindex all plan & nested feature input names so PHP receives contiguous arrays
+	/**
+	 * Reindex all plan and nested feature input `name` attributes sequentially
+	 * so PHP receives contiguous zero-based arrays after add, move, or remove actions.
+	 *
+	 * @returns {void}
+	 */
 	function reindexAll() {
 		if (!plansList) return;
 		plansList.querySelectorAll('[data-plan-item]').forEach((planEl, pIdx) => {
@@ -130,6 +156,13 @@
 		});
 	}
 
+	/**
+	 * Build a DOM element for a new repeatable feature row inside a plan accordion.
+	 *
+	 * @param {number} pIdx Plan index.
+	 * @param {number} fIdx Feature index within the plan.
+	 * @returns {HTMLDivElement} Feature row element.
+	 */
 	function createFeatureRow(pIdx, fIdx) {
 		const row = document.createElement('div');
 		row.className = 'npc-feat-row is-on';
@@ -273,7 +306,12 @@
 		});
 	});
 
-	// Helpers for live preview
+	/**
+	 * Escape untrusted text before inserting into preview HTML templates.
+	 *
+	 * @param {*} str Value to escape.
+	 * @returns {string} HTML-escaped string.
+	 */
 	function escHtml(str) {
 		return String(str ?? '')
 			.replace(/&/g, '&amp;')
@@ -282,6 +320,13 @@
 			.replace(/"/g, '&quot;');
 	}
 
+	/**
+	 * Convert a hex color and opacity percentage (0..100) into a CSS `rgba()` string.
+	 *
+	 * @param {string} hex     Hex color value (`#RGB` or `#RRGGBB`).
+	 * @param {number|string} opacity Opacity percentage (0-100).
+	 * @returns {string} CSS `rgba()` color.
+	 */
 	function hexToRgba(hex, opacity) {
 		let h = String(hex || '#f98866').replace('#', '').trim();
 		if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
@@ -292,6 +337,12 @@
 		return `rgba(${r}, ${g}, ${b}, ${(Math.max(0, Math.min(100, Number(opacity) || 0)) / 100).toFixed(2)})`;
 	}
 
+	/**
+	 * Collect all color picker values for a given palette mode (`light` or `dark`).
+	 *
+	 * @param {string} mode Palette mode key.
+	 * @returns {Record<string, string>} Token-to-hex map.
+	 */
 	function getColorPalette(mode) {
 		const out = {};
 		form.querySelectorAll(`[data-color-mode="${mode}"]`).forEach((inp) => {
@@ -300,6 +351,11 @@
 		return out;
 	}
 
+	/**
+	 * Read current typography, weight, sizing, radius, glow, and ribbon controls.
+	 *
+	 * @returns {Record<string, string>} Current typography state.
+	 */
 	function getTypo() {
 		const getVal = (sel, fallback) => {
 			const el = form.querySelector(sel);
@@ -333,6 +389,12 @@
 	const crossSvg = '<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4.5 4.5L11.5 11.5M11.5 4.5L4.5 11.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>';
 	const arrowSvg = '<svg class="npc-cta-arrow" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M15.5 10H4.5M9.5 15L4.5 10L9.5 5" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
+	/**
+	 * Render the scoped CSS variables and HTML markup for the live preview stage.
+	 * Also syncs each plan accordion's summary title/price and custom icon row visibility.
+	 *
+	 * @returns {void}
+	 */
 	function renderPreview() {
 		if (!previewRoot || !plansList) return;
 

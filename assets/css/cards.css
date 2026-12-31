@@ -1,6 +1,14 @@
 /**
  * Negin Pricing Cards — Frontend & Live Preview Stylesheet
- * Zero JS required. Scoped under .npc-wrap for safe coexistence with Woodmart & Elementor.
+ *
+ * Pure CSS RTL pricing card grid with zero JavaScript required. Scoped under
+ * `.npc-wrap` for safe coexistence with Woodmart and Elementor, using CSS custom
+ * properties for Light/Dark Mode theming and responsive 1-4 column layouts.
+ *
+ * Project:   Negin Pricing Cards
+ * Author:    Mahziyar azimzadeh
+ * Copyright: Copyright (c) 2026 Mahziyar azimzadeh
+ * Repo:      https://github.com/mahziyar-azz/negin-pricing-cards
  */
 
 .npc-wrap {

@@ -1,5 +1,13 @@
 /**
- * Self-hosted Lalezar — loaded conditionally only when a variation uses it.
+ * Self-hosted Lalezar @font-face declaration.
+ *
+ * Conditionally enqueued only when a rendered variation selects `lalezar`.
+ * Provides weight 400 (Regular) with `font-display: swap`.
+ *
+ * Project:   Negin Pricing Cards
+ * Author:    Mahziyar azimzadeh
+ * Copyright: Copyright (c) 2026 Mahziyar azimzadeh
+ * Repo:      https://github.com/mahziyar-azz/negin-pricing-cards
  */
 @font-face {
 	font-family: "NPC-Lalezar";

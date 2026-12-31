@@ -1,4 +1,15 @@
-/* Negin Pricing Cards — Persian RTL Admin Panel & Live Preview */
+/**
+ * Negin Pricing Cards — Persian RTL Admin Panel & Live Preview Stylesheet
+ *
+ * Loaded strictly on the plugin's admin screen. Styles the variations dashboard,
+ * tabbed variation editor, nested plan/feature repeaters, typography cards, color
+ * pickers, and full-width stacked live preview stage.
+ *
+ * Project:   Negin Pricing Cards
+ * Author:    Mahziyar azimzadeh
+ * Copyright: Copyright (c) 2026 Mahziyar azimzadeh
+ * Repo:      https://github.com/mahziyar-azz/negin-pricing-cards
+ */
 
 .npc-admin-wrap {
 	margin: 18px 0 40px;

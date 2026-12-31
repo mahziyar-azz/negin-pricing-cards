@@ -14,6 +14,19 @@
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
  */
 
+/**
+ * Main plugin bootstrap for Negin Pricing Cards.
+ *
+ * Defines plugin constants, loads core class files (deferring admin classes
+ * outside wp-admin to minimize runtime overhead), registers the activation hook,
+ * and initializes the plugin coordinator on `plugins_loaded`.
+ *
+ * @package   Negin_Pricing_Cards
+ * @author    Mahziyar azimzadeh
+ * @copyright Copyright (c) 2026 Mahziyar azimzadeh
+ * @link      https://github.com/mahziyar-azz/negin-pricing-cards
+ */
+
 defined( 'ABSPATH' ) || exit;
 
 $npc_version_file = plugin_dir_path( __FILE__ ) . 'VERSION';
@@ -36,7 +49,14 @@ if ( is_admin() ) {
 }
 
 /**
- * Seed initial starter variations on activation without overwriting user data.
+ * Seed initial starter variations on plugin activation without overwriting user data.
+ *
+ * Stores options with autoload disabled (`false`) so inactive or unrelated pages
+ * never incur unnecessary option loading overhead. If variations already exist
+ * without an active ID, sets the first available variation as active.
+ *
+ * @since  0.1.0-beta.1
+ * @return void
  */
 function npc_activate(): void {
 	$existing = get_option( NPC_OPTION_VARIATIONS, null );
@@ -57,7 +77,10 @@ function npc_activate(): void {
 register_activation_hook( __FILE__, 'npc_activate' );
 
 /**
- * Boot the plugin cleanly on plugins_loaded.
+ * Boot the plugin coordinator on the `plugins_loaded` action hook.
+ *
+ * @since  0.1.0-beta.1
+ * @return void
  */
 function npc_boot(): void {
 	NPC_Plugin::instance()->init();

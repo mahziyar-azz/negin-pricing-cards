@@ -1,16 +1,34 @@
 <?php
 /**
- * Default design variations, color presets, typography choices, and blank templates.
+ * Default design variations, color palettes, typography choices, and templates.
+ *
+ * Serves as the authoritative registry for supported layouts, self-hosted font
+ * stacks, font weights, built-in gem icon URLs, color presets, and starter
+ * pricing card data used on activation or reset.
+ *
+ * @package   Negin_Pricing_Cards
+ * @author    Mahziyar azimzadeh
+ * @copyright Copyright (c) 2026 Mahziyar azimzadeh
+ * @link      https://github.com/mahziyar-azz/negin-pricing-cards
  */
 
 defined( 'ABSPATH' ) || exit;
 
+/**
+ * Provides static default configurations and allowlists for variations.
+ *
+ * @since 0.1.0-beta.1
+ */
 class NPC_Defaults {
 
 	/**
 	 * Supported card layout modes.
 	 *
-	 * @return array<string, array<string, string>>
+	 * Keys are persisted as variation layout values and mapped to `.npc-layout-*`
+	 * CSS classes during rendering.
+	 *
+	 * @since  0.1.0-beta.1
+	 * @return array<string, array<string, string>> Layout definitions keyed by slug.
 	 */
 	public static function get_layouts(): array {
 		return array(
@@ -30,9 +48,12 @@ class NPC_Defaults {
 	}
 
 	/**
-	 * Built-in font options (self-hosted WOFF2 + theme fallback).
+	 * Built-in font options (self-hosted WOFF2 families plus theme fallback).
 	 *
-	 * @return array<string, array<string, string>>
+	 * Selecting `theme` avoids downloading any plugin font files on the frontend.
+	 *
+	 * @since  0.1.0-beta.1
+	 * @return array<string, array<string, string>> Font labels and CSS stacks keyed by slug.
 	 */
 	public static function get_fonts(): array {
 		return array(
@@ -56,9 +77,10 @@ class NPC_Defaults {
 	}
 
 	/**
-	 * Available font weight options (mapped to self-hosted WOFF2 weights).
+	 * Available font weight options mapped to self-hosted WOFF2 font faces.
 	 *
-	 * @return array<string, string>
+	 * @since  0.2.0-beta.2
+	 * @return array<string, string> Localized weight labels keyed by numeric CSS weight string.
 	 */
 	public static function get_font_weights(): array {
 		return array(
@@ -75,9 +97,10 @@ class NPC_Defaults {
 	}
 
 	/**
-	 * Built-in gem icons mapped from icons webp/{1,2,3}.
+	 * Built-in 3D gem icon definitions with 1x (128px) and 2x (256px) WebP URLs.
 	 *
-	 * @return array<string, array<string, string>>
+	 * @since  0.1.0-beta.1
+	 * @return array<string, array<string, string>> Icon labels and asset URLs keyed by icon slug.
 	 */
 	public static function get_gem_icons(): array {
 		$base = NPC_PLUGIN_URL . 'assets/img/gems/';
@@ -101,9 +124,10 @@ class NPC_Defaults {
 	}
 
 	/**
-	 * One-click color scheme presets for the editor.
+	 * One-click Light/Dark color scheme presets for the admin editor.
 	 *
-	 * @return array<string, array<string, mixed>>
+	 * @since  0.1.0-beta.1
+	 * @return array<string, array<string, mixed>> Preset metadata and palettes keyed by preset slug.
 	 */
 	public static function get_color_presets(): array {
 		return array(
@@ -171,9 +195,10 @@ class NPC_Defaults {
 	}
 
 	/**
-	 * Default light mode color palette.
+	 * Default light mode color palette tokens.
 	 *
-	 * @return array<string, string>
+	 * @since  0.1.0-beta.1
+	 * @return array<string, string> Hex color values keyed by semantic token name.
 	 */
 	public static function get_default_light_colors(): array {
 		return array(
@@ -201,9 +226,10 @@ class NPC_Defaults {
 	}
 
 	/**
-	 * Default dark mode colors matching Woodmart Child Option A (Deep Slate & Soft Teal).
+	 * Default dark mode color palette (Woodmart Child Option A: Deep Slate & Soft Teal).
 	 *
-	 * @return array<string, string>
+	 * @since  0.1.0-beta.1
+	 * @return array<string, string> Hex color values keyed by semantic token name.
 	 */
 	public static function get_default_dark_colors(): array {
 		return array(
@@ -231,9 +257,10 @@ class NPC_Defaults {
 	}
 
 	/**
-	 * Combined default light & dark palettes.
+	 * Combined default light and dark color palettes.
 	 *
-	 * @return array<string, array<string, string>>
+	 * @since  0.1.0-beta.1
+	 * @return array<string, array<string, string>> Nested palette arrays with `light` and `dark` keys.
 	 */
 	public static function get_default_colors(): array {
 		return array(
@@ -243,9 +270,10 @@ class NPC_Defaults {
 	}
 
 	/**
-	 * Default typography settings.
+	 * Default typography, spacing, border, icon, and ribbon settings.
 	 *
-	 * @return array<string, mixed>
+	 * @since  0.1.0-beta.1
+	 * @return array<string, mixed> Default typography token map.
 	 */
 	public static function get_default_typography(): array {
 		return array(
@@ -273,9 +301,10 @@ class NPC_Defaults {
 	}
 
 	/**
-	 * Blank plan structure used when adding a new plan in the editor.
+	 * Blank plan structure rendered inside the admin `<template>` when adding a new card.
 	 *
-	 * @return array<string, mixed>
+	 * @since  0.1.0-beta.1
+	 * @return array<string, mixed> Default single-plan structure.
 	 */
 	public static function get_blank_plan(): array {
 		return array(
@@ -308,9 +337,10 @@ class NPC_Defaults {
 	}
 
 	/**
-	 * Starter variation seeded on plugin activation.
+	 * Starter variation seeded into `wp_options` on plugin activation or reset.
 	 *
-	 * @return array<string, array<string, mixed>>
+	 * @since  0.1.0-beta.1
+	 * @return array<string, array<string, mixed>> Variations map containing the default `main` design.
 	 */
 	public static function get_starter_variations(): array {
 		$now = current_time( 'mysql' );
