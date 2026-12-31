@@ -1,6 +1,6 @@
 # Negin Pricing Cards
 
-[![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-red.svg)](LICENSE)
+[![License: GPL-2.0-or-later](https://img.shields.io/badge/License-GPL--2.0--or--later-blue.svg)](LICENSE)
 
 Dynamic, configurable Persian RTL pricing cards plugin for WordPress built for **3300.ir (Negin Ertebat)**. Design, preview, and switch between multiple pricing card variations from a Persian RTL admin panel, then embed them anywhere with a lightweight shortcode — **zero frontend JavaScript** and conditional CSS/font loading tailored for **WP Rocket** and **Woodmart** (light & dark mode).
 
@@ -196,6 +196,4 @@ See [CHANGELOG.md](CHANGELOG.md) for the full version history. Current version i
 
 ## License
 
-This repository is distributed under the **MITNC-1.0 License (MIT + No Claude)** — see [LICENSE](LICENSE) for full terms. Note that MITNC-1.0 is a **source-available** license (not OSI-approved open source), so GitHub displays it as **Other**.
-
-> The WordPress plugin file header in [negin-pricing-cards.php](negin-pricing-cards.php) currently retains `GPL-2.0-or-later`.
+This project is licensed under the **GNU General Public License v2.0 or later (`GPL-2.0-or-later`)** — see [LICENSE](LICENSE) for full terms. This matches the WordPress plugin header in [negin-pricing-cards.php](negin-pricing-cards.php).
